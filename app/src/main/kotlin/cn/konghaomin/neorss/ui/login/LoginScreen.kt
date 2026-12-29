@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.ui.login
+package cn.konghaomin.rss.ui.login
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,8 +33,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import cn.konghaomin.neorss.AppGraph
-import cn.konghaomin.neorss.ui.AppViewModel
+import cn.konghaomin.rss.AppGraph
+import cn.konghaomin.rss.ui.AppViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalComposeUiApi::class)

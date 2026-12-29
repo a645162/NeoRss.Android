@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.ui.settings
+package cn.konghaomin.rss.ui.settings
 
 import android.Manifest
 import android.content.Intent
@@ -55,13 +55,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cn.konghaomin.neorss.BuildConfig
-import cn.konghaomin.neorss.push.Notifier
+import cn.konghaomin.rss.BuildConfig
+import cn.konghaomin.rss.push.Notifier
 import androidx.compose.ui.platform.LocalContext
-import cn.konghaomin.neorss.data.AiSettings
-import cn.konghaomin.neorss.data.AiSettingsUpdate
-import cn.konghaomin.neorss.ui.AppViewModel
-import cn.konghaomin.neorss.ui.SessionState
+import cn.konghaomin.rss.data.AiSettings
+import cn.konghaomin.rss.data.AiSettingsUpdate
+import cn.konghaomin.rss.ui.AppViewModel
+import cn.konghaomin.rss.ui.SessionState
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -1,10 +1,10 @@
-package cn.konghaomin.neorss.ui.reader
+package cn.konghaomin.rss.ui.reader
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cn.konghaomin.neorss.AppGraph
-import cn.konghaomin.neorss.data.Entry
+import cn.konghaomin.rss.AppGraph
+import cn.konghaomin.rss.data.Entry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

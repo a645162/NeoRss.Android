@@ -52,7 +52,7 @@ export NEORSS_KEY_PASSWORD=***
 
 ### 4.1 Google Play services — Firebase Cloud Messaging（海外 / Play 分发默认通道）
 
-1. 在 Firebase 控制台创建项目并登记 Android 应用 `cn.konghaomin.neorss`，下载 `google-services.json` 放到 `app/google-services.json`（已被 `.gitignore` 忽略；存在时 Gradle 才应用 `com.google.gms.google-services` 插件，缺失时构建仍可成功，应用内 FCM 通道显示“未配置”）。
+1. 在 Firebase 控制台创建项目并登记 Android 应用 `cn.konghaomin.rss`，下载 `google-services.json` 放到 `app/google-services.json`（已被 `.gitignore` 忽略；存在时 Gradle 才应用 `com.google.gms.google-services` 插件，缺失时构建仍可成功，应用内 FCM 通道显示“未配置”）。
 2. 在 NeoRss 服务端配置服务账号：下载服务账号 JSON，放到服务器并设置 `FCM_SERVICE_ACCOUNT_JSON=/path/service-account.json`。服务端使用 RS256 JWT 交换 OAuth2 token 后调用 FCM HTTP v1；新文章推送使用 `priority: normal`，不绕过 Doze。
 3. 可选调试变量：`FCM_OAUTH_TOKEN_URL`、`FCM_API_BASE`（用于代理/测试端点覆盖）。
 

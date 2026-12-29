@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.data
+package cn.konghaomin.rss.data
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

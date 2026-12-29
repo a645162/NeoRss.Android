@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.ui.feeds
+package cn.konghaomin.rss.ui.feeds
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cn.konghaomin.neorss.data.Feed
+import cn.konghaomin.rss.data.Feed
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware

@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.ui.articles
+package cn.konghaomin.rss.ui.articles
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -56,8 +56,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cn.konghaomin.neorss.data.Entry
-import cn.konghaomin.neorss.util.TimeFormat
+import cn.konghaomin.rss.data.Entry
+import cn.konghaomin.rss.util.TimeFormat
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 private val STREAMS = listOf(

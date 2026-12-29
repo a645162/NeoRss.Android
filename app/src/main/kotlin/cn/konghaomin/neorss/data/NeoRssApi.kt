@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.data
+package cn.konghaomin.rss.data
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

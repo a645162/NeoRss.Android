@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.ui.home
+package cn.konghaomin.rss.ui.home
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,14 +26,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.viewmodel.compose.viewModel
-import cn.konghaomin.neorss.data.Entry
-import cn.konghaomin.neorss.ui.AppViewModel
-import cn.konghaomin.neorss.ui.articles.ArticlesTab
-import cn.konghaomin.neorss.ui.articles.ArticlesViewModel
-import cn.konghaomin.neorss.ui.feeds.FeedsTab
-import cn.konghaomin.neorss.ui.feeds.FeedsViewModel
-import cn.konghaomin.neorss.ui.settings.SettingsTab
-import cn.konghaomin.neorss.ui.settings.SettingsViewModel
+import cn.konghaomin.rss.data.Entry
+import cn.konghaomin.rss.ui.AppViewModel
+import cn.konghaomin.rss.ui.articles.ArticlesTab
+import cn.konghaomin.rss.ui.articles.ArticlesViewModel
+import cn.konghaomin.rss.ui.feeds.FeedsTab
+import cn.konghaomin.rss.ui.feeds.FeedsViewModel
+import cn.konghaomin.rss.ui.settings.SettingsTab
+import cn.konghaomin.rss.ui.settings.SettingsViewModel
 
 @OptIn(
     ExperimentalComposeUiApi::class,

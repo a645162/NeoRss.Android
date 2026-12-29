@@ -12,11 +12,11 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-  namespace = "cn.konghaomin.neorss"
+  namespace = "cn.konghaomin.rss"
   compileSdk = 37
   compileSdkMinor = 2
   defaultConfig {
-    applicationId = "cn.konghaomin.neorss"
+    applicationId = "cn.konghaomin.rss"
     minSdk = 24
     targetSdk = 37
     versionCode = 2
@@ -28,7 +28,7 @@ android {
     val jpushAppKey = (project.findProperty("neorss.jpush.appKey") as String?)?.trim().orEmpty()
     val jpushChannel = (project.findProperty("neorss.jpush.channel") as String?)?.trim().orEmpty()
     buildConfigField("String", "JPUSH_APPKEY", "\"$jpushAppKey\"")
-    manifestPlaceholders["JPUSH_PKGNAME"] = "cn.konghaomin.neorss"
+    manifestPlaceholders["JPUSH_PKGNAME"] = "cn.konghaomin.rss"
     manifestPlaceholders["JPUSH_APPKEY"] = jpushAppKey.ifBlank { "000000000000000000000000" }
     manifestPlaceholders["JPUSH_CHANNEL"] = jpushChannel.ifBlank { "developer-default" }
 

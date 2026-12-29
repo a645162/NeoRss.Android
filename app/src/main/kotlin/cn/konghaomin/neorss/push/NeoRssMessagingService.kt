@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.push
+package cn.konghaomin.rss.push
 
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage

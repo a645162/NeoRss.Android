@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.util
+package cn.konghaomin.rss.util
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

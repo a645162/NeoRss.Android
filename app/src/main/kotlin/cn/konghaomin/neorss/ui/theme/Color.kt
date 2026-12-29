@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package cn.konghaomin.neorss.ui.theme
+package cn.konghaomin.rss.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

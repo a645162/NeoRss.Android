@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss
+package cn.konghaomin.rss
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -16,12 +16,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import cn.konghaomin.neorss.ui.AppViewModel
-import cn.konghaomin.neorss.ui.SessionState
-import cn.konghaomin.neorss.ui.home.HomeScreen
-import cn.konghaomin.neorss.ui.login.LoginScreen
-import cn.konghaomin.neorss.ui.reader.ReaderScreen
-import cn.konghaomin.neorss.ui.theme.NeoRssTheme
+import cn.konghaomin.rss.ui.AppViewModel
+import cn.konghaomin.rss.ui.SessionState
+import cn.konghaomin.rss.ui.home.HomeScreen
+import cn.konghaomin.rss.ui.login.LoginScreen
+import cn.konghaomin.rss.ui.reader.ReaderScreen
+import cn.konghaomin.rss.ui.theme.NeoRssTheme
 
 @Composable
 fun AppRoot() {

@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.data
+package cn.konghaomin.rss.data
 
 import kotlinx.serialization.Serializable
 

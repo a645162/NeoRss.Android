@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.data
+package cn.konghaomin.rss.data
 
 import android.content.Context
 import android.content.SharedPreferences

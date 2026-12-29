@@ -1,8 +1,8 @@
-package cn.konghaomin.neorss.push
+package cn.konghaomin.rss.push
 
 import android.content.Context
 import android.os.Build
-import cn.konghaomin.neorss.BuildConfig
+import cn.konghaomin.rss.BuildConfig
 import cn.jpush.android.api.JPushInterface
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging

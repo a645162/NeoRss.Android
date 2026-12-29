@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss
+package cn.konghaomin.rss
 
 import android.content.Context
 import android.content.Intent

@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.util
+package cn.konghaomin.rss.util
 
 import java.text.SimpleDateFormat
 import java.util.Date

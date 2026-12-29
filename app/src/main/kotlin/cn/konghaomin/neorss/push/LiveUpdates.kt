@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.push
+package cn.konghaomin.rss.push
 
 import android.app.Notification
 import android.app.NotificationManager
@@ -6,8 +6,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
-import cn.konghaomin.neorss.MainActivity
-import cn.konghaomin.neorss.R
+import cn.konghaomin.rss.MainActivity
+import cn.konghaomin.rss.R
 
 /**
  * Android 16+ Live Updates (progress-centric, promoted ongoing notification).

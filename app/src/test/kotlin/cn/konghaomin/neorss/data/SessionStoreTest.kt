@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.data
+package cn.konghaomin.rss.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

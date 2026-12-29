@@ -1,13 +1,13 @@
-package cn.konghaomin.neorss.ui
+package cn.konghaomin.rss.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cn.konghaomin.neorss.AppGraph
-import cn.konghaomin.neorss.data.ApiException
-import cn.konghaomin.neorss.data.SessionStore
-import cn.konghaomin.neorss.data.User
-import cn.konghaomin.neorss.push.PushManager
+import cn.konghaomin.rss.AppGraph
+import cn.konghaomin.rss.data.ApiException
+import cn.konghaomin.rss.data.SessionStore
+import cn.konghaomin.rss.data.User
+import cn.konghaomin.rss.push.PushManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

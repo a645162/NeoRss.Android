@@ -1,9 +1,9 @@
-package cn.konghaomin.neorss.push
+package cn.konghaomin.rss.push
 
 import android.content.Context
 import android.os.Build
-import cn.konghaomin.neorss.AppGraph
-import cn.konghaomin.neorss.BuildConfig
+import cn.konghaomin.rss.AppGraph
+import cn.konghaomin.rss.BuildConfig
 
 /**
  * Coordinates push token registration with the NeoRss server.

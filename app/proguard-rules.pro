@@ -7,11 +7,11 @@
 -keepclasseswithmembers class kotlinx.serialization.json.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class cn.konghaomin.neorss.data.**$$serializer { *; }
--keepclassmembers class cn.konghaomin.neorss.data.** {
+-keep,includedescriptorclasses class cn.konghaomin.rss.data.**$$serializer { *; }
+-keepclassmembers class cn.konghaomin.rss.data.** {
     *** Companion;
 }
--keepclasseswithmembers class cn.konghaomin.neorss.data.** {
+-keepclasseswithmembers class cn.konghaomin.rss.data.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 

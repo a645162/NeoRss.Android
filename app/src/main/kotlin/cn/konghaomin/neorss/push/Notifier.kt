@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.push
+package cn.konghaomin.rss.push
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -11,8 +11,8 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import cn.konghaomin.neorss.MainActivity
-import cn.konghaomin.neorss.R
+import cn.konghaomin.rss.MainActivity
+import cn.konghaomin.rss.R
 
 object Notifier {
     const val CHANNEL_ENTRIES = "neorss_entries"

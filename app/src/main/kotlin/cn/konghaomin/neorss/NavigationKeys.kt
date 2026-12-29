@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss
+package cn.konghaomin.rss
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable

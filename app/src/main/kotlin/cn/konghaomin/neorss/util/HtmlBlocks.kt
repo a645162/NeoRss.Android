@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.util
+package cn.konghaomin.rss.util
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml

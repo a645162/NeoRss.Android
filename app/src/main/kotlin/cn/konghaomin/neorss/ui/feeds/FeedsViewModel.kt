@@ -1,12 +1,12 @@
-package cn.konghaomin.neorss.ui.feeds
+package cn.konghaomin.rss.ui.feeds
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import cn.konghaomin.neorss.AppGraph
-import cn.konghaomin.neorss.data.Feed
-import cn.konghaomin.neorss.data.Folder
-import cn.konghaomin.neorss.push.LiveUpdates
+import cn.konghaomin.rss.AppGraph
+import cn.konghaomin.rss.data.Feed
+import cn.konghaomin.rss.data.Folder
+import cn.konghaomin.rss.push.LiveUpdates
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

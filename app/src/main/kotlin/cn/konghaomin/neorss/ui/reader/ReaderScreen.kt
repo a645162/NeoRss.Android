@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.ui.reader
+package cn.konghaomin.rss.ui.reader
 
 import android.content.Intent
 import android.net.Uri
@@ -61,10 +61,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import cn.konghaomin.neorss.data.Entry
-import cn.konghaomin.neorss.util.ContentBlock
-import cn.konghaomin.neorss.util.HtmlBlocks
-import cn.konghaomin.neorss.util.TimeFormat
+import cn.konghaomin.rss.data.Entry
+import cn.konghaomin.rss.util.ContentBlock
+import cn.konghaomin.rss.util.HtmlBlocks
+import cn.konghaomin.rss.util.TimeFormat
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware

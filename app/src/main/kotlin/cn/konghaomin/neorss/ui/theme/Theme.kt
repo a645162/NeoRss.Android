@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss.ui.theme
+package cn.konghaomin.rss.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

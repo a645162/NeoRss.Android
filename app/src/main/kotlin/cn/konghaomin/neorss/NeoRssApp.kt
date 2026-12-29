@@ -1,4 +1,4 @@
-package cn.konghaomin.neorss
+package cn.konghaomin.rss
 
 import android.app.Application
 import android.content.Context
@@ -8,9 +8,9 @@ import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import cn.jpush.android.api.JPushInterface
-import cn.konghaomin.neorss.data.NeoRssRepository
-import cn.konghaomin.neorss.data.SessionStore
-import cn.konghaomin.neorss.push.PushManager
+import cn.konghaomin.rss.data.NeoRssRepository
+import cn.konghaomin.rss.data.SessionStore
+import cn.konghaomin.rss.push.PushManager
 import kotlinx.coroutines.flow.MutableStateFlow
 
 object AppGraph {
@@ -36,8 +36,8 @@ class NeoRssApp : Application(), SingletonImageLoader.Factory {
         // Initialised only when an appKey was supplied at build time; the SDK
         // never runs a persistent in-app service on our behalf.
         runCatching {
-            if (cn.konghaomin.neorss.BuildConfig.JPUSH_APPKEY.isNotBlank()) {
-                JPushInterface.setDebugMode(cn.konghaomin.neorss.BuildConfig.DEBUG)
+            if (cn.konghaomin.rss.BuildConfig.JPUSH_APPKEY.isNotBlank()) {
+                JPushInterface.setDebugMode(cn.konghaomin.rss.BuildConfig.DEBUG)
                 JPushInterface.init(this)
             }
         }
