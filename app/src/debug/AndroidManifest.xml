@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The Android 17 emulator's software GPU path garbles HWUI glyph rendering,
+         so debug builds use software rendering. Release builds keep hardware
+         acceleration (required for Play quality and normal devices). -->
+    <application android:hardwareAccelerated="false" />
+</manifest>

@@ -23,6 +23,9 @@ dependencyResolutionManagement {
   repositories {
     maven { url = uri("https://maven.aliyun.com/repository/public") }
     maven { url = uri("https://maven.aliyun.com/repository/google") }
+    // Vendor push channel SDKs pulled transitively by the JPush plugins.
+    maven { url = uri("https://developer.huawei.com/repo/") }
+    maven { url = uri("https://developer.hihonor.com/repo/") }
     google {
       content {
         includeGroupByRegex("androidx.*")
