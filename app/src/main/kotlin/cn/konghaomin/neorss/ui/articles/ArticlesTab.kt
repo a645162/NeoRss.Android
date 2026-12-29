@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,16 +28,18 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -66,7 +67,7 @@ private val STREAMS = listOf(
     "ai" to "AI",
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: Modifier = Modifier) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -102,7 +103,6 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
                     Icon(Icons.Default.Refresh, contentDescription = "刷新")
                 }
             },
-            windowInsets = WindowInsets(0, 0, 0, 0),
         )
 
         Row(
@@ -113,12 +113,13 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             STREAMS.forEach { (key, label) ->
-                FilterChip(
-                    selected = state.stream == key,
-                    onClick = { vm.setStream(key) },
-                    label = { Text(label) },
+                ToggleButton(
+                    checked = state.stream == key,
+                    onCheckedChange = { if (it) vm.setStream(key) },
                     modifier = Modifier.testTag("stream_$key"),
-                )
+                ) {
+                    Text(label)
+                }
             }
         }
 
@@ -148,12 +149,13 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
                     .testTag("articles_search"),
             )
             Spacer(Modifier.width(8.dp))
-            FilterChip(
-                selected = state.semantic,
-                onClick = { vm.setSemantic(!state.semantic) },
-                label = { Text("语义") },
+            ToggleButton(
+                checked = state.semantic,
+                onCheckedChange = { vm.setSemantic(it) },
                 modifier = Modifier.testTag("semantic_toggle"),
-            )
+            ) {
+                Text("语义")
+            }
         }
 
         if (state.semantic && state.appliedQuery.isNotBlank() && state.semanticModel != null) {
@@ -168,7 +170,7 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
         Box(modifier = Modifier.weight(1f)) {
             val error = state.error
             when {
-                state.loading && state.entries.isEmpty() -> CircularProgressIndicator(
+                state.loading && state.entries.isEmpty() -> LoadingIndicator(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .testTag("articles_loading"),

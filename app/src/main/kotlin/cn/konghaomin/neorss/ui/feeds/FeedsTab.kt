@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,8 +27,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
@@ -58,7 +60,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FeedsTab(
     vm: FeedsViewModel,
@@ -88,17 +90,13 @@ fun FeedsTab(
                         Icon(Icons.Default.Refresh, contentDescription = "刷新全部")
                     }
                 }
-                IconButton(onClick = { showAddDialog = true }, modifier = Modifier.testTag("feeds_add")) {
-                    Icon(Icons.Default.Add, contentDescription = "添加订阅")
-                }
             },
-            windowInsets = WindowInsets(0, 0, 0, 0),
         )
 
         Box(modifier = Modifier.weight(1f)) {
             val error = state.error
             when {
-                state.loading && state.rows.isEmpty() -> CircularProgressIndicator(
+                state.loading && state.rows.isEmpty() -> LoadingIndicator(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .testTag("feeds_loading"),
@@ -152,6 +150,15 @@ fun FeedsTab(
                         }
                     }
                 }
+            }
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(20.dp)
+                    .testTag("feeds_add"),
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "添加订阅")
             }
             SnackbarHost(
                 hostState = snackbarHostState,
