@@ -17,7 +17,9 @@
   - 添加订阅（支持 RSS/Atom 地址与 `rsshub://` 路由写法）
   - 单源刷新 / 全部刷新 / 单源全部已读 / 取消订阅
   - 点击订阅源跳转到该源文章列表
-- **外观**：跟随系统 / 浅色 / 深色（Material 3 动态配色禁用，浅色不发黑）
+- **通知推送**：Google Play services（FCM）+ 极光 JPush 统一国内厂商通道（华为/荣耀/小米/OPPO/vivo/魅族），点击通知深链直达阅读页；无前台服务、无轮询、无保活，兼容墓碑机制与 Doze
+- **Live Updates**：Android 16 进度通知（刷新全部订阅时展示真实进度，HyperOS 3+ 映射到小米超级岛入口）
+- **外观**：Material 3 Expressive（动态取色 Material You、ToggleButton、LoadingIndicator、FAB、自适应 NavigationSuiteScaffold 平板侧边栏），跟随系统 / 浅色 / 深色
 
 ## 技术栈
 
@@ -32,6 +34,8 @@
 | OkHttp | 5.5.1 |
 | kotlinx.serialization | 1.13.0 |
 | Coil 3 | 3.7.0 |
+| Firebase BoM / Messaging | 35.3.0 / 26.0.3 |
+| 极光 JPush | 4.0.5（+ 华为/荣耀/小米/OPPO/vivo/魅族通道插件） |
 | compileSdk / targetSdk / minSdk | 37.2 / 37 / 24 |
 
 ## 截图
@@ -40,9 +44,9 @@
 | --- | --- | --- |
 | ![登录](docs/screenshots/login.png) | ![文章](docs/screenshots/articles.png) | ![阅读](docs/screenshots/reader-ai.png) |
 
-| 订阅树 | AI 设置 | 深色主题 |
+| 订阅树 | 推送与 AI 设置 | 推送通知 |
 | --- | --- | --- |
-| ![订阅](docs/screenshots/feeds.png) | ![设置](docs/screenshots/settings.png) | ![深色](docs/screenshots/dark.png) |
+| ![订阅](docs/screenshots/feeds.png) | ![设置](docs/screenshots/settings.png) | ![通知](docs/screenshots/push-notification.png) |
 
 ## 构建
 
@@ -58,6 +62,9 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 # 单元测试
 ./gradlew :app:testDebugUnitTest
+
+# Release AAB（可选签名，见 docs/PLAY_STORE.md）
+NEORSS_KEYSTORE_FILE=... ./gradlew :app:bundleRelease
 ```
 
 说明：
@@ -66,6 +73,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - `compileSdk = 37` + `compileSdkMinor = 2` 对应 `platforms/android-37.2`（Compose 1.13 要求 compileSdk ≥ 37.1）。若本地缺少该平台，可用 `sdkmanager "platforms;android-37.2"` 安装，或直接从 Google 仓库下载 `platform-37.2_r02.zip` 解压到 `$ANDROID_HOME/platforms/android-37.2`。
 - `AndroidManifest.xml` 中 `android:hardwareAccelerated="false"` 是为了规避本机 Android 17 模拟器在软件 GPU 下字形花屏的问题；在真机上可移除（注意：软件渲染下不可绘制硬件位图，因此图片请求统一设置了 `allowHardware(false)`）。
 - 允许明文 HTTP（`usesCleartextTraffic="true"`），便于本地/内网自托管调试。
+- 推送凭据均不入库：FCM 使用 `app/google-services.json`（存在时自动应用插件）；极光与厂商参数通过 `-Pneorss.jpush.appKey=...`、`-Pneorss.push.<vendor>.<key>=...` 注入。完整步骤与 Play 上架/Data safety/权限说明见 [docs/PLAY_STORE.md](docs/PLAY_STORE.md)。
 
 ## 目录结构
 
@@ -89,7 +97,13 @@ app/src/main/kotlin/cn/konghaomin/neorss/
     ├── articles/            # 文章列表（筛选、搜索、语义检索、分页、已读/星标）
     ├── feeds/               # 目录树 + 订阅管理
     ├── reader/              # 阅读器 + AI 分析与摘要卡片
-    └── settings/            # 账号、主题、AI 大模型配置与连接测试
+    └── settings/            # 账号、主题、通知推送、AI 大模型配置与连接测试
+├── push/
+│   ├── PushProviders.kt     # FCM / JPush（厂商统一通道）/ Debug 适配
+│   ├── PushManager.kt       # 令牌登记、注销与状态
+│   ├── NeoRssMessagingService.kt  # FCM 接收与本地通知
+│   ├── Notifier.kt          # 通知渠道与文章通知深链
+│   └── LiveUpdates.kt       # Android 16 ProgressStyle Live Updates（超级岛）
 ```
 
 ## API 对接说明
@@ -105,4 +119,5 @@ app/src/main/kotlin/cn/konghaomin/neorss/
 
 ## 版本
 
+- `0.2.0` — Material 3 Expressive 与自适应导航；FCM + 极光统一厂商推送；Android 16 Live Updates；Play 上架合规（最小权限、无保活）
 - `0.1.0` — 首个版本：登录、文章流、阅读器、订阅树、AI 分析/摘要/语义搜索、AI 配置与连接测试、浅色/深色主题
