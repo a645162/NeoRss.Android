@@ -4,6 +4,30 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Strip permissions and daemon components injected by third-party push SDK
+         manifests: the app must comply with Doze / cached-app freezer (墓碑) and
+         Google Play data-minimisation policies. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:node="remove" />
+    <uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_USER_PRESENT" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_LOCATION_EXTRA_COMMANDS" tools:node="remove" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.GET_TASKS" tools:node="remove" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+
+
+    <!-- Android 16+ Live Updates (surfaces on HyperOS Super Island as well). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <application
         android:name=".NeoRssApp"
@@ -28,6 +52,9 @@
         </activity>
 
 
+        <service android:name="cn.jpush.android.service.DaemonService" tools:node="remove" />
+        <service android:name="cn.jpush.android.intent.DaemonService" tools:node="remove" />
+        <service android:name="cn.jpush.android.service.AlarmStealer" tools:node="remove" />
         <!-- JPush vendor plugins predate Android 12 and omit android:exported;
              declare them explicitly (all internal callbacks). -->
         <service android:name="cn.jpush.android.service.PluginOppoPushService" android:exported="false" tools:replace="android:exported" />
@@ -36,6 +63,15 @@
         <receiver android:name="cn.jpush.android.service.PushReceiver" android:exported="false" tools:replace="android:exported" />
         <receiver android:name="cn.jpush.android.service.PluginVivoMessageReceiver" android:exported="false" tools:replace="android:exported" />
         <receiver android:name="cn.jpush.android.service.PluginMeizuPlatformsReceiver" android:exported="false" tools:replace="android:exported" />
+
+        <!-- Google Play services / FCM -->
+        <service
+            android:name=".push.NeoRssMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

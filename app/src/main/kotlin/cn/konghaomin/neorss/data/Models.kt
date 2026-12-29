@@ -109,6 +109,7 @@ data class UserSettings(
     val markReadOnOpen: Boolean = true,
     val refreshIntervalSecs: Int = 1800,
     val showAiOnly: Boolean = false,
+    val pushEnabled: Boolean = true,
 )
 
 @Serializable
@@ -176,4 +177,15 @@ data class MarkAllRequest(val stream: String)
 data class CreateFeedRequest(val url: String, val folder: String? = null)
 
 @Serializable
-data class PatchSettingsRequest(val theme: String? = null)
+data class PatchSettingsRequest(val theme: String? = null, val pushEnabled: Boolean? = null)
+
+@Serializable
+data class PushDeviceRequest(
+    val platform: String = "android",
+    val provider: String,
+    val token: String,
+    val deviceName: String = "",
+)
+
+@Serializable
+data class OkResponse(val ok: Boolean = true)

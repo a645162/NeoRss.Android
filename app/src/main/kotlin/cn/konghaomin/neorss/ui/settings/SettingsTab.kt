@@ -1,5 +1,11 @@
 package cn.konghaomin.neorss.ui.settings
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,9 +37,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,7 +51,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cn.konghaomin.neorss.BuildConfig
+import cn.konghaomin.neorss.push.Notifier
+import androidx.compose.ui.platform.LocalContext
 import cn.konghaomin.neorss.data.AiSettings
 import cn.konghaomin.neorss.data.AiSettingsUpdate
 import cn.konghaomin.neorss.ui.AppViewModel
@@ -144,6 +159,99 @@ fun SettingsTab(
                         Text(label)
                     }
                 }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+            // 通知与推送
+            Text("通知与推送", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                text = "通过系统推送通道送达（FCM / 厂商通道），不驻留后台、不轮询，兼容墓碑机制与 Doze；手动刷新时以 Android 16 Live Updates 展示进度。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ToggleRow("新文章推送", state.pushEnabled, "push_enabled") { vm.setPushEnabled(it) }
+            val context = LocalContext.current
+            var canNotify by remember { mutableStateOf(Notifier.canPostNotifications(context)) }
+            val permissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission(),
+            ) { granted ->
+                canNotify = Notifier.canPostNotifications(context)
+                if (granted) vm.refreshPushStatuses()
+            }
+            val lifecycleOwner = LocalLifecycleOwner.current
+            DisposableEffect(lifecycleOwner) {
+                val observer = LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_RESUME) {
+                        canNotify = Notifier.canPostNotifications(context)
+                    }
+                }
+                lifecycleOwner.lifecycle.addObserver(observer)
+                onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+            }
+            if (canNotify) {
+                Text(
+                    text = "通知权限已授予",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("push_permission_granted"),
+                )
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        onClick = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                        modifier = Modifier.testTag("push_request_permission"),
+                    ) { Text("授予通知权限") }
+                    TextButton(
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                        data = Uri.fromParts("package", context.packageName, null)
+                                    },
+                                )
+                            }
+                        },
+                    ) { Text("系统设置") }
+                }
+            }
+            state.pushStatuses.forEach { status ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = status.label,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = status.detail,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (status.registered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("push_status_${status.provider}"),
+                    )
+                }
+            }
+            val pushMessage = state.pushMessage
+            if (pushMessage != null) {
+                Text(
+                    text = pushMessage,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("push_message"),
+                )
+            }
+            if (BuildConfig.DEBUG) {
+                TextButton(
+                    onClick = {
+                        Notifier.showEntryNotification(
+                            context = context,
+                            title = "NeoRss 测试通知",
+                            body = "点击这条通知可跳转到文章阅读页（Debug 通道）",
+                            entryId = 1L,
+                            feedId = null,
+                        )
+                    },
+                    modifier = Modifier.testTag("push_test_notify"),
+                ) { Text("发送测试通知（Debug）") }
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))

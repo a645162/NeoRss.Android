@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import cn.konghaomin.neorss.AppGraph
 import cn.konghaomin.neorss.data.AiSettings
 import cn.konghaomin.neorss.data.AiSettingsUpdate
+import cn.konghaomin.neorss.push.PushManager
+import cn.konghaomin.neorss.push.PushProviderStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,6 +22,10 @@ data class SettingsUiState(
     val testingAi: Boolean = false,
     val aiMessage: String? = null,
     val aiMessageIsError: Boolean = false,
+    val pushEnabled: Boolean = true,
+    val pushStatuses: List<PushProviderStatus> = emptyList(),
+    val pushBusy: Boolean = false,
+    val pushMessage: String? = null,
 )
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
@@ -37,9 +43,58 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             _state.update { it.copy(loading = true, error = null) }
             try {
                 val ai = repo.aiSettings()
-                _state.update { it.copy(loading = false, ai = ai) }
+                val settings = runCatching { repo.settings() }.getOrNull()
+                val app = getApplication<Application>()
+                if (settings != null) {
+                    PushManager.setEnabled(app, settings.pushEnabled)
+                }
+                val pushEnabled = settings?.pushEnabled ?: PushManager.isEnabled(app)
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        ai = ai,
+                        pushEnabled = pushEnabled,
+                        pushStatuses = PushManager.statuses(app),
+                    )
+                }
+                if (pushEnabled) {
+                    runCatching { PushManager.sync(app) }
+                    _state.update { it.copy(pushStatuses = PushManager.statuses(app)) }
+                }
             } catch (e: Exception) {
                 _state.update { it.copy(loading = false, error = e.message ?: "加载设置失败") }
+            }
+        }
+    }
+
+    fun refreshPushStatuses() {
+        val app = getApplication<Application>()
+        _state.update { it.copy(pushStatuses = PushManager.statuses(app)) }
+    }
+
+    fun setPushEnabled(enabled: Boolean) {
+        if (_state.value.pushBusy) return
+        viewModelScope.launch {
+            val app = getApplication<Application>()
+            _state.update { it.copy(pushBusy = true, pushMessage = null) }
+            try {
+                val saved = repo.updatePushEnabled(enabled)
+                PushManager.setEnabled(app, enabled)
+                if (enabled) {
+                    PushManager.sync(app)
+                } else {
+                    PushManager.unregisterAll(app)
+                }
+                _state.update {
+                    it.copy(
+                        pushBusy = false,
+                        pushEnabled = saved.pushEnabled,
+                        pushStatuses = PushManager.statuses(app),
+                        pushMessage = if (enabled) "已开启推送并登记本机设备" else "已关闭推送并注销本机设备",
+                    )
+                }
+            } catch (e: Exception) {
+                _state.update { it.copy(pushBusy = false, pushMessage = e.message ?: "推送设置失败") }
             }
         }
     }

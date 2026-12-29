@@ -116,6 +116,27 @@ class NeoRssRepository(private val session: SessionStore) {
         UserSettings.serializer(),
     )
 
+    suspend fun updatePushEnabled(enabled: Boolean): UserSettings = api.putWithToken(
+        "/api/settings",
+        PatchSettingsRequest.serializer(),
+        PatchSettingsRequest(pushEnabled = enabled),
+        UserSettings.serializer(),
+    )
+
+    suspend fun registerPushDevice(provider: String, token: String, deviceName: String): OkResponse =
+        api.postWithToken(
+            "/api/push/devices",
+            api.json.encodeToString(
+                PushDeviceRequest.serializer(),
+                PushDeviceRequest(provider = provider, token = token, deviceName = deviceName),
+            ),
+            OkResponse.serializer(),
+        )
+
+    suspend fun unregisterPushDevice(token: String) {
+        api.deleteWithToken("/api/push/devices?token=${encodeQuery(token)}")
+    }
+
     suspend fun aiSettings(): AiSettings = api.getWithToken("/api/ai/settings", AiSettings.serializer())
 
     suspend fun updateAiSettings(update: AiSettingsUpdate): AiSettings = api.putWithToken(

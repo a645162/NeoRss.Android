@@ -7,6 +7,7 @@ import cn.konghaomin.neorss.AppGraph
 import cn.konghaomin.neorss.data.ApiException
 import cn.konghaomin.neorss.data.SessionStore
 import cn.konghaomin.neorss.data.User
+import cn.konghaomin.neorss.push.PushManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +41,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val user = repo.me()
             AppGraph.session.cachedUser = user
             _session.value = SessionState.LoggedIn(user)
+            launchPushSync()
         } catch (e: ApiException) {
             if (e.code == 401) {
                 AppGraph.session.clear()
@@ -59,6 +61,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val result = repo.login(baseUrl, email, password)
             AppGraph.session.cachedUser = result.user
             _session.value = SessionState.LoggedIn(result.user)
+            launchPushSync()
             null
         } catch (e: ApiException) {
             e.message ?: "登录失败"
@@ -67,8 +70,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun launchPushSync() {
+        viewModelScope.launch {
+            runCatching { PushManager.sync(getApplication()) }
+        }
+    }
+
     fun logout() {
         viewModelScope.launch {
+            runCatching { PushManager.unregisterAll(getApplication()) }
             runCatching { repo.logout() }
             AppGraph.session.clear()
             _session.value = SessionState.LoggedOut

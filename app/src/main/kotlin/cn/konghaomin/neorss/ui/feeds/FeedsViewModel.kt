@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import cn.konghaomin.neorss.AppGraph
 import cn.konghaomin.neorss.data.Feed
 import cn.konghaomin.neorss.data.Folder
+import cn.konghaomin.neorss.push.LiveUpdates
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -146,14 +147,26 @@ class FeedsViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshAllFeeds() {
+        val app = getApplication<Application>()
         viewModelScope.launch {
             _state.update { it.copy(refreshing = true) }
+            LiveUpdates.startSync(app)
             try {
-                repo.refreshAllFeeds()
-                _state.update { it.copy(message = "已触发全部订阅后台刷新") }
+                val list = runCatching { repo.feeds() }.getOrDefault(emptyList())
+                val total = list.size
+                var done = 0
+                var added = 0L
+                for (feed in list) {
+                    LiveUpdates.startSync(app, done, total)
+                    runCatching { repo.refreshFeed(feed.id) }.onSuccess { added += it.newEntries }
+                    done += 1
+                    LiveUpdates.startSync(app, done, total)
+                }
+                _state.update { it.copy(message = "已刷新 $done 个订阅源，新增 $added 篇文章") }
             } catch (e: Exception) {
                 _state.update { it.copy(message = e.message ?: "刷新失败") }
             } finally {
+                LiveUpdates.stopSync(app)
                 _state.update { it.copy(refreshing = false) }
             }
             refresh()
