@@ -46,7 +46,7 @@ export NEORSS_KEY_PASSWORD=***
 ./gradlew :app:bundleRelease
 ```
 
-首次上架需在 Play Console 启用 Play App Signing；把上传密钥的 SHA-1（以及调试密钥 SHA-1，用于本地测试）登记到 Firebase 与极光/厂商平台。每次发布递增 `versionCode` / `versionName`。
+首次上架需在 Play Console 启用 Play App Signing；把上传密钥的 SHA-1（以及调试密钥，用于本地测试）登记到 Firebase 与极光/厂商平台。每次发布递增 `versionCode` / `versionName`。
 
 ## 4. 推送通道配置
 
