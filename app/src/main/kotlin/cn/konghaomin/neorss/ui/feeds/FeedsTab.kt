@@ -1,5 +1,17 @@
 package cn.konghaomin.rss.ui.feeds
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -49,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -57,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.konghaomin.rss.data.Feed
 import coil3.compose.AsyncImage
+import cn.konghaomin.rss.ui.anim.staggeredEnter
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 
@@ -70,6 +84,10 @@ fun FeedsTab(
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var showAddDialog by remember { mutableStateOf(false) }
+    var fabVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        fabVisible = true
+    }
 
     LaunchedEffect(state.message) {
         val message = state.message
@@ -84,10 +102,19 @@ fun FeedsTab(
             title = { Text("订阅", fontWeight = FontWeight.Bold) },
             actions = {
                 IconButton(onClick = { vm.refreshAllFeeds() }, modifier = Modifier.testTag("feeds_refresh_all")) {
-                    if (state.refreshing) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                    } else {
-                        Icon(Icons.Default.Refresh, contentDescription = "刷新全部")
+                    AnimatedContent(
+                        targetState = state.refreshing,
+                        transitionSpec = {
+                            (fadeIn(tween(160)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.6f)) togetherWith
+                                (fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.6f))
+                        },
+                        label = "feedRefreshIcon",
+                    ) { refreshing ->
+                        if (refreshing) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Default.Refresh, contentDescription = "刷新全部")
+                        }
                     }
                 }
             },
@@ -128,17 +155,23 @@ fun FeedsTab(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 16.dp),
                 ) {
-                    items(
+                    itemsIndexed(
                         items = state.rows,
-                        key = { row ->
+                        key = { _, row ->
                             when (row) {
                                 is FeedRow.FolderHeader -> "folder_${row.folder.id}"
                                 is FeedRow.FeedItem -> "feed_${row.feed.id}"
                             }
                         },
-                    ) { row ->
+                    ) { index, row ->
                         when (row) {
-                            is FeedRow.FolderHeader -> FolderRow(row, onToggle = { vm.toggleFolder(row.folder.id) })
+                            is FeedRow.FolderHeader -> FolderRow(
+                                row = row,
+                                onToggle = { vm.toggleFolder(row.folder.id) },
+                                modifier = Modifier
+                                    .animateItem()
+                                    .staggeredEnter("folder_${row.folder.id}", index),
+                            )
                             is FeedRow.FeedItem -> FeedRowItem(
                                 feed = row.feed,
                                 depth = row.depth,
@@ -146,19 +179,29 @@ fun FeedsTab(
                                 onRefresh = { vm.refreshFeed(row.feed) },
                                 onMarkRead = { vm.markFeedRead(row.feed) },
                                 onDelete = { vm.deleteFeed(row.feed) },
+                                modifier = Modifier
+                                    .animateItem()
+                                    .staggeredEnter("feed_${row.feed.id}", index),
                             )
                         }
                     }
                 }
             }
-            FloatingActionButton(
-                onClick = { showAddDialog = true },
+            androidx.compose.animation.AnimatedVisibility(
+                visible = fabVisible,
+                enter = fadeIn(tween(200)) +
+                    scaleIn(animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow), initialScale = 0.4f),
+                exit = fadeOut(tween(140)) + scaleOut(tween(180), targetScale = 0.6f),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(20.dp)
-                    .testTag("feeds_add"),
+                    .padding(20.dp),
             ) {
-                Icon(Icons.Default.Add, contentDescription = "添加订阅")
+                FloatingActionButton(
+                    onClick = { showAddDialog = true },
+                    modifier = Modifier.testTag("feeds_add"),
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = "添加订阅")
+                }
             }
             SnackbarHost(
                 hostState = snackbarHostState,
@@ -183,9 +226,14 @@ fun FeedsTab(
 }
 
 @Composable
-private fun FolderRow(row: FeedRow.FolderHeader, onToggle: () -> Unit) {
+private fun FolderRow(row: FeedRow.FolderHeader, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (row.expanded) 90f else 0f,
+        animationSpec = tween(280, easing = FastOutSlowInEasing),
+        label = "folderChevron",
+    )
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onToggle)
             .padding(start = (12 + row.depth * 16).dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
@@ -193,9 +241,10 @@ private fun FolderRow(row: FeedRow.FolderHeader, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (row.expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowRight,
+            imageVector = Icons.Default.KeyboardArrowRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.graphicsLayer { rotationZ = chevronRotation },
         )
         Spacer(Modifier.width(4.dp))
         Text(
@@ -220,10 +269,11 @@ private fun FeedRowItem(
     onRefresh: () -> Unit,
     onMarkRead: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(start = (12 + depth * 16).dp, end = 4.dp, top = 8.dp, bottom = 8.dp)

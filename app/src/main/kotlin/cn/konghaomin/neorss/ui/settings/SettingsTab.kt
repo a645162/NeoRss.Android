@@ -1,6 +1,17 @@
 package cn.konghaomin.rss.ui.settings
 
 import android.Manifest
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -231,9 +242,13 @@ fun SettingsTab(
                 }
             }
             val pushMessage = state.pushMessage
-            if (pushMessage != null) {
+            AnimatedVisibility(
+                visible = pushMessage != null,
+                enter = expandVertically(tween(260, easing = FastOutSlowInEasing)) + fadeIn(tween(200)),
+                exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing)) + fadeOut(tween(140)),
+            ) {
                 Text(
-                    text = pushMessage,
+                    text = pushMessage.orEmpty(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.testTag("push_message"),
@@ -264,32 +279,48 @@ fun SettingsTab(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (state.loading) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    CircularProgressIndicator(modifier = Modifier.size(24.dp))
+            val aiError = state.error
+            AnimatedContent(
+                targetState = when {
+                    state.loading -> 0
+                    aiError != null -> 1
+                    else -> 2
+                },
+                transitionSpec = {
+                    (fadeIn(tween(280, delayMillis = 40)) + scaleIn(tween(320, easing = FastOutSlowInEasing), initialScale = 0.985f)) togetherWith
+                        fadeOut(tween(160))
+                },
+                label = "aiSettingsSection",
+            ) { section ->
+                when (section) {
+                    0 -> Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                    }
+
+                    1 -> Column {
+                        Text(
+                            text = aiError.orEmpty(),
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.testTag("settings_ai_error"),
+                        )
+                        OutlinedButton(onClick = { vm.load() }) { Text("重试") }
+                    }
+
+                    else -> AiSettingsForm(
+                        ai = state.ai,
+                        saving = state.savingAi,
+                        testing = state.testingAi,
+                        message = state.aiMessage,
+                        messageIsError = state.aiMessageIsError,
+                        onSave = { vm.saveAi(it) },
+                        onTest = { vm.testAi(it) },
+                    )
                 }
-            } else if (state.error != null) {
-                Text(
-                    text = state.error.orEmpty(),
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.testTag("settings_ai_error"),
-                )
-                OutlinedButton(onClick = { vm.load() }) { Text("重试") }
-            } else {
-                AiSettingsForm(
-                    ai = state.ai,
-                    saving = state.savingAi,
-                    testing = state.testingAi,
-                    message = state.aiMessage,
-                    messageIsError = state.aiMessageIsError,
-                    onSave = { vm.saveAi(it) },
-                    onTest = { vm.testAi(it) },
-                )
             }
 
             Spacer(Modifier.height(24.dp))
@@ -427,9 +458,13 @@ private fun AiSettingsForm(
                 .testTag("ai_filter_prompt"),
         )
 
-        if (message != null) {
+        AnimatedVisibility(
+            visible = message != null,
+            enter = expandVertically(tween(260, easing = FastOutSlowInEasing)) + fadeIn(tween(200)),
+            exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing)) + fadeOut(tween(140)),
+        ) {
             Text(
-                text = message,
+                text = message.orEmpty(),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (messageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                 modifier = Modifier.testTag("ai_message"),
@@ -449,14 +484,23 @@ private fun AiSettingsForm(
                 enabled = !saving,
                 modifier = Modifier.testTag("ai_save"),
             ) {
-                if (saving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                } else {
-                    Text("保存")
+                AnimatedContent(
+                    targetState = saving,
+                    transitionSpec = {
+                        (fadeIn(tween(160)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.7f)) togetherWith
+                            (fadeOut(tween(110)) + scaleOut(tween(140), targetScale = 0.7f))
+                    },
+                    label = "aiSaveButton",
+                ) { isSaving ->
+                    if (isSaving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    } else {
+                        Text("保存")
+                    }
                 }
             }
             OutlinedButton(
@@ -464,10 +508,19 @@ private fun AiSettingsForm(
                 enabled = !testing,
                 modifier = Modifier.testTag("ai_test"),
             ) {
-                if (testing) {
-                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                } else {
-                    Text("测试连接")
+                AnimatedContent(
+                    targetState = testing,
+                    transitionSpec = {
+                        (fadeIn(tween(160)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.7f)) togetherWith
+                            (fadeOut(tween(110)) + scaleOut(tween(140), targetScale = 0.7f))
+                    },
+                    label = "aiTestButton",
+                ) { isTesting ->
+                    if (isTesting) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text("测试连接")
+                    }
                 }
             }
             if (ai.hasApiKey) {
@@ -482,7 +535,7 @@ private fun AiSettingsForm(
             }
         }
         Text(
-            text = "NeoRss Android 0.1.0",
+            text = "NeoRss Android 0.3.0",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),

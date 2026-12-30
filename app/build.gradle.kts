@@ -19,8 +19,8 @@ android {
     applicationId = "cn.konghaomin.rss"
     minSdk = 24
     targetSdk = 37
-    versionCode = 2
-    versionName = "0.2.0"
+    versionCode = 3
+    versionName = "0.3.0"
 
     // JPush unified domestic channels: pass `-Pneorss.jpush.appKey=...` (and
     // optionally `-Pneorss.jpush.channel=...`) at build time instead of

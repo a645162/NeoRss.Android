@@ -1,5 +1,21 @@
 package cn.konghaomin.rss.ui.articles
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -15,7 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -26,7 +42,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +65,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -57,6 +73,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cn.konghaomin.rss.data.Entry
+import cn.konghaomin.rss.ui.anim.staggeredEnter
+import cn.konghaomin.rss.ui.components.StarButton
 import cn.konghaomin.rss.util.TimeFormat
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -77,20 +95,35 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("NeoRss", fontWeight = FontWeight.Bold)
-                    if (state.counts.unread > 0) {
-                        Spacer(Modifier.width(10.dp))
-                        Surface(
-                            shape = MaterialTheme.shapes.small,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        ) {
-                            Text(
-                                text = "${state.counts.unread} 未读",
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)
-                                    .testTag("articles_unread"),
-                            )
+                    AnimatedVisibility(
+                        visible = state.counts.unread > 0,
+                        enter = fadeIn(tween(200)) + scaleIn(tween(280, easing = FastOutSlowInEasing), initialScale = 0.7f),
+                        exit = fadeOut(tween(140)) + scaleOut(tween(200), targetScale = 0.7f),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(Modifier.width(10.dp))
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            ) {
+                                AnimatedContent(
+                                    targetState = state.counts.unread,
+                                    transitionSpec = {
+                                        (fadeIn(tween(180)) + slideInVertically(tween(220, easing = FastOutSlowInEasing)) { it }) togetherWith
+                                            (fadeOut(tween(140)) + slideOutVertically(tween(180, easing = FastOutSlowInEasing)) { -it })
+                                    },
+                                    label = "unreadCount",
+                                ) { unread ->
+                                    Text(
+                                        text = "$unread 未读",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                            .testTag("articles_unread"),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -136,7 +169,11 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
-                    if (state.queryInput.isNotEmpty()) {
+                    AnimatedVisibility(
+                        visible = state.queryInput.isNotEmpty(),
+                        enter = fadeIn(tween(160)) + scaleIn(tween(220, easing = FastOutSlowInEasing), initialScale = 0.6f),
+                        exit = fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.6f),
+                    ) {
                         IconButton(onClick = { vm.clearSearch() }) {
                             Icon(Icons.Default.Clear, contentDescription = "清除")
                         }
@@ -158,9 +195,13 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
             }
         }
 
-        if (state.semantic && state.appliedQuery.isNotBlank() && state.semanticModel != null) {
+        AnimatedVisibility(
+            visible = state.semantic && state.appliedQuery.isNotBlank() && state.semanticModel != null,
+            enter = expandVertically(tween(280, easing = FastOutSlowInEasing)) + fadeIn(tween(220)),
+            exit = shrinkVertically(tween(220, easing = FastOutSlowInEasing)) + fadeOut(tween(140)),
+        ) {
             Text(
-                text = "语义检索 · ${state.semanticModel}",
+                text = "语义检索 · ${state.semanticModel.orEmpty()}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
@@ -216,12 +257,15 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                            items(state.entries, key = { it.id }) { entry ->
+                            itemsIndexed(state.entries, key = { _, entry -> entry.id }) { index, entry ->
                                 EntryRow(
                                     entry = entry,
                                     onClick = { onOpenEntry(entry) },
                                     onToggleRead = { vm.toggleRead(entry) },
                                     onToggleStar = { vm.toggleStar(entry) },
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .staggeredEnter(entry.id, index),
                                 )
                             }
                             item {
@@ -231,14 +275,26 @@ fun ArticlesTab(vm: ArticlesViewModel, onOpenEntry: (Entry) -> Unit, modifier: M
                                         .padding(16.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    when {
-                                        state.loadingMore -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                                        state.hasMore -> TextButton(onClick = { vm.loadMore() }) { Text("加载更多") }
-                                        else -> Text(
-                                            text = "没有更多了",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
+                                    AnimatedContent(
+                                        targetState = when {
+                                            state.loadingMore -> 0
+                                            state.hasMore -> 1
+                                            else -> 2
+                                        },
+                                        transitionSpec = {
+                                            fadeIn(tween(200)) togetherWith fadeOut(tween(150))
+                                        },
+                                        label = "listFooter",
+                                    ) { footerState ->
+                                        when (footerState) {
+                                            0 -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                                            1 -> TextButton(onClick = { vm.loadMore() }) { Text("加载更多") }
+                                            else -> Text(
+                                                text = "没有更多了",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -256,8 +312,14 @@ private fun EntryRow(
     onClick: () -> Unit,
     onToggleRead: () -> Unit,
     onToggleStar: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val dotProgress by animateFloatAsState(
+        targetValue = if (entry.isRead) 0f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow),
+        label = "unreadDot",
+    )
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -268,10 +330,20 @@ private fun EntryRow(
             Box(
                 modifier = Modifier
                     .padding(top = 7.dp)
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(if (entry.isRead) Color.Transparent else MaterialTheme.colorScheme.primary),
-            )
+                    .size(8.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = dotProgress
+                            scaleY = dotProgress
+                            alpha = dotProgress
+                        }
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                )
+            }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -337,16 +409,11 @@ private fun EntryRow(
                     }
                 }
             }
-            IconButton(
+            StarButton(
+                starred = entry.isStarred,
                 onClick = onToggleStar,
                 modifier = Modifier.testTag("entry_star_${entry.id}"),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Star,
-                    contentDescription = if (entry.isStarred) "取消星标" else "星标",
-                    tint = if (entry.isStarred) Color(0xFFFFB300) else MaterialTheme.colorScheme.outlineVariant,
-                )
-            }
+            )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
     }

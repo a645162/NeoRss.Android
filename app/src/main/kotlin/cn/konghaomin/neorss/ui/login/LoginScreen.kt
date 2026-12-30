@@ -1,5 +1,17 @@
 package cn.konghaomin.rss.ui.login
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -26,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -46,11 +60,24 @@ fun LoginScreen(appVm: AppViewModel, modifier: Modifier = Modifier) {
     var loading by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    var appeared by rememberSaveable { mutableStateOf(false) }
+    val appear by animateFloatAsState(
+        targetValue = if (appeared) 1f else 0f,
+        animationSpec = tween(460, easing = FastOutSlowInEasing),
+        label = "loginAppear",
+    )
+    LaunchedEffect(Unit) {
+        appeared = true
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .semantics { testTagsAsResourceId = true }
+            .graphicsLayer {
+                alpha = appear
+                translationY = (1f - appear) * 48f
+            }
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 48.dp),
@@ -106,9 +133,13 @@ fun LoginScreen(appVm: AppViewModel, modifier: Modifier = Modifier) {
                 .testTag("login_password"),
         )
 
-        if (error != null) {
+        AnimatedVisibility(
+            visible = error != null,
+            enter = expandVertically(tween(260, easing = FastOutSlowInEasing)) + fadeIn(tween(200)),
+            exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing)) + fadeOut(tween(140)),
+        ) {
             Text(
-                text = error!!,
+                text = error.orEmpty(),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier
@@ -140,14 +171,23 @@ fun LoginScreen(appVm: AppViewModel, modifier: Modifier = Modifier) {
                 .height(52.dp)
                 .testTag("login_submit"),
         ) {
-            if (loading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-            } else {
-                Text("登录")
+            AnimatedContent(
+                targetState = loading,
+                transitionSpec = {
+                    (fadeIn(tween(180)) + scaleIn(tween(240, easing = FastOutSlowInEasing), initialScale = 0.7f)) togetherWith
+                        (fadeOut(tween(120)))
+                },
+                label = "loginButton",
+            ) { isLoading ->
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                } else {
+                    Text("登录")
+                }
             }
         }
         Spacer(Modifier.height(16.dp))

@@ -1,5 +1,15 @@
 package cn.konghaomin.rss.ui.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -92,16 +102,38 @@ fun HomeScreen(
         },
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            when (tab) {
-                0 -> ArticlesTab(vm = articlesVm, onOpenEntry = onOpenEntry)
-                1 -> FeedsTab(
-                    vm = feedsVm,
-                    onOpenFeed = { feed ->
-                        articlesVm.setStream("feed:${feed.id}")
-                        tab = 0
-                    },
-                )
-                2 -> SettingsTab(vm = settingsVm, appVm = appVm)
+            AnimatedContent(
+                targetState = tab,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    val forward = targetState > initialState
+                    (
+                        fadeIn(tween(280, delayMillis = 30)) +
+                            slideInHorizontally(tween(360, easing = FastOutSlowInEasing)) { width ->
+                                if (forward) width / 12 else -width / 12
+                            } +
+                            scaleIn(tween(360, easing = FastOutSlowInEasing), initialScale = 0.985f)
+                        ) togetherWith (
+                        fadeOut(tween(170)) +
+                            slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { width ->
+                                if (forward) -width / 16 else width / 16
+                            } +
+                            scaleOut(tween(260, easing = FastOutSlowInEasing), targetScale = 0.99f)
+                        )
+                },
+                label = "tabContent",
+            ) { current ->
+                when (current) {
+                    0 -> ArticlesTab(vm = articlesVm, onOpenEntry = onOpenEntry)
+                    1 -> FeedsTab(
+                        vm = feedsVm,
+                        onOpenFeed = { feed ->
+                            articlesVm.setStream("feed:${feed.id}")
+                            tab = 0
+                        },
+                    )
+                    else -> SettingsTab(vm = settingsVm, appVm = appVm)
+                }
             }
         }
     }
